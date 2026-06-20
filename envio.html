@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Carteira Digital de Vacinação </title>
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --sage:    #ABC270;
+  --yellow:  #FEC868;
+  --orange:  #FDA769;
+  --brown:   #473C33;
+  --cream:   #FBF7F0;
+  --white:   #FFFFFF;
+  --sage-light:   #EAF2DA;
+  --yellow-light: #FFF6E0;
+  --orange-light: #FFF0E6;
+  --brown-light:  #F5F0EB;
+  --danger:  #E05252;
+  --danger-light: #FDEAEA;
+  --text-primary:   #2C2420;
+  --text-secondary: #7A6A5E;
+  --text-muted:     #B8A99A;
+  --border:  #EDE5DA;
+  --shadow-sm: 0 1px 4px rgba(71,60,51,.06);
+  --shadow-md: 0 4px 16px rgba(71,60,51,.10);
+  --shadow-lg: 0 8px 32px rgba(71,60,51,.14);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --font-display: 'Georgia', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  background: var(--cream);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== LAYOUT ===== */
+.app-shell {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+}
+.sidebar {
+  width: 260px;
+  background: var(--brown);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--cream);
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--sage), #8BA850);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.logo-text h1 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--white);
+  letter-spacing: -.01em;
+}
+.logo-text span {
+  font-size: .7rem;
+  color: rgba(255,255,255,.5);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.sidebar-nav {
+  padding: 16px 12px;
+  flex: 1;
+}
+.nav-section-label {
+  font-size: .65rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: rgba(255,255,255,.3);
+  padding: 12px 12px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: rgba(255,255,255,.6);
+  font-size: .875rem;
+  font-weight: 500;
+  transition: all .15s ease;
+  margin-bottom: 2px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,.07); color: rgba(255,255,255,.9); }
+.nav-item.active { background: rgba(171,194,112,.2); color: var(--sage); }
+.nav-item .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--orange);
+  color: var(--white);
+  font-size: .65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+.sidebar-children {
+  padding: 12px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.children-label {
+  font-size: .65rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: rgba(255,255,255,.3);
+  padding: 4px 12px 8px;
+}
+.child-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background .15s;
+  margin-bottom: 2px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.child-nav-item:hover { background: rgba(255,255,255,.07); }
+.child-nav-item.active { background: rgba(254,200,104,.15); }
+
+.child-nav-info h4 {
+  font-size: .8rem;
+  font-weight: 600;
+  color: rgba(255,255,255,.8);
+}
+.child-nav-info p {
+  font-size: .7rem;
+  color: rgba(255,255,255,.4);
+}
+.btn-add-child-sidebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed rgba(255,255,255,.2);
+  background: none;
+  color: rgba(255,255,255,.4);
+  font-size: .8rem;
+  cursor: pointer;
+  width: 100%;
+  transition: all .15s;
+  margin-top: 6px;
+}
+.btn-add-child-sidebar:hover { border-color: rgba(255,255,255,.4); color: rgba(255,255,255,.7); }
+
+/* ===== TOPBAR ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-left h2 { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); }
+.topbar-left p { font-size: .8rem; color: var(--text-secondary); margin-top: 1px; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.btn-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  transition: all .15s;
+  color: var(--text-secondary);
+}
+.btn-icon:hover { background: var(--brown-light); border-color: var(--brown-light); }
+.hamburger-btn {
+  display: none;
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  cursor: pointer;
+  align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+
+/* ===== PAGE CONTENT ===== */
+.page { padding: 28px; display: none; }
+.page.active { display: block; }
+
+/* ===== STAT CARDS ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.stat-card.sage::before { background: var(--sage); }
+.stat-card.yellow::before { background: var(--yellow); }
+.stat-card.orange::before { background: var(--orange); }
+.stat-card.danger::before { background: var(--danger); }
+.stat-icon {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 14px;
+}
+.stat-icon.sage { background: var(--sage-light); }
+.stat-icon.yellow { background: var(--yellow-light); }
+.stat-icon.orange { background: var(--orange-light); }
+.stat-icon.danger { background: var(--danger-light); }
+.stat-value {
+  font-size:1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label { font-size: .8rem; color: var(--text-secondary); }
+
+/* ===== SECTION HEADERS ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.section-subtitle { font-size: .78rem; color: var(--text-secondary); margin-top: 2px; }
+.btn-link {
+  font-size: .8rem;
+  color: var(--sage);
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: none;
+}
+.btn-link:hover { color: #8BA850; }
+
+/* ===== CHILDREN CARDS ===== */
+.children-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.child-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all .2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.btn-delete {
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #fff0f0;
+  color: #c0392b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background: #c0392b;
+  color: white;
+}
+.child-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--sage);
+}
+.child-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 16px;
+}
+.child-card-info h3 { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+.child-card-info p { font-size: .78rem; color: var(--text-secondary); margin-top: 2px; }
+.child-card-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: .7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-sage { background: var(--sage-light); color: #5A7A30; }
+.badge-yellow { background: var(--yellow-light); color: #8A6A00; }
+.badge-orange { background: var(--orange-light); color: #8A4A00; }
+.badge-danger { background: var(--danger-light); color: var(--danger); }
+.badge-gray { background: var(--brown-light); color: var(--text-secondary); }
+.progress-section { margin-top: 2px; }
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.progress-label { font-size: .75rem; color: var(--text-secondary); }
+.progress-pct { font-size: .75rem; font-weight: 700; color: var(--sage); }
+.progress-bar {
+  height: 7px;
+  background: var(--sage-light);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sage), #8BA850);
+  border-radius: 10px;
+  transition: width .6s ease;
+}
+.card-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--danger-light);
+  border: 1px solid #F8C8C8;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 12px;
+  font-size: .75rem;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+/* ===== CAMPAIGN CARDS ===== */
+.campaigns-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+.campaign-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  border: 1.5px solid var(--border);
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  transition: box-shadow .2s;
+}
+.campaign-card:hover { box-shadow: var(--shadow-md); }
+.campaign-body { flex: 1; }
+.campaign-body h3 { font-size: .9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.campaign-body p { font-size: .78rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px; }
+.campaign-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.campaign-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .72rem;
+  color: var(--text-secondary);
+}
+.status-pill {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: .7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-active { background: var(--sage-light); color: #4A6A20; }
+.status-upcoming { background: var(--yellow-light); color: #7A5A00; }
+.status-ended { background: var(--brown-light); color: var(--text-muted); }
+
+/* ===== VACCINE HISTORY TABLE ===== */
+.vaccine-table-wrap {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.vaccine-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.vaccine-table th {
+  background: var(--brown-light);
+  padding: 12px 16px;
+  text-align: left;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.vaccine-table {
+  table-layout: auto !important;
+  width: 100% !important;
+  border-collapse: collapse;
+}
+.vaccine-table td {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  display: table-cell !important;
+  vertical-align: middle !important;
+  height: auto !important;
+  padding: 16px !important;
+  line-height: 1.5 !important;
+  font-size: .85rem !important;
+  color: var(--text-primary) !important;
+  border-top: 1px solid var(--border) !important;
+}
+.vaccine-table tr:hover td { background: var(--cream); }
+.vaccine-name-cell { display: flex; align-items: center; gap: 10px; }
+.vaccine-abbrev {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .65rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  text-align: center;
+  line-height: 1.2;
+}
+.vaccine-abbrev.completed { background: var(--sage-light); color: #4A6A20; }
+.vaccine-abbrev.overdue   { background: var(--danger-light); color: var(--danger); }
+.vaccine-abbrev.pending   { background: var(--yellow-light); color: #7A5A00; }
+.vaccine-abbrev.upcoming  { background: var(--brown-light); color: var(--text-secondary); }
+.vaccine-cell-name { font-weight: 600; font-size: .83rem; white-space: normal; word-wrap: break-word; line-height: 1.2;}
+.vaccine-cell-sub { font-size: .72rem; color: var(--text-secondary); }
+
+/* ===== STATUS INDICATORS ===== */
+classe {
+ propriedade: valor;
+}
+
+.status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.status-dot::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-dot.completed { background: var(--sage-light); color: #4A6A20; }
+.status-dot.completed::before { background: var(--sage); }
+.status-dot.overdue { background: var(--danger-light); color: var(--danger); }
+.status-dot.overdue::before { background: var(--danger); box-shadow: 0 0 0 3px rgba(224,82,82,.2); animation: pulse 1.5s infinite; }
+.status-dot.pending { background: var(--yellow-light); color: #7A5A00; }
+.status-dot.pending::before { background: var(--yellow); }
+.status-dot.upcoming { background: var(--brown-light); color: var(--text-secondary); }
+.status-dot.upcoming::before { background: var(--text-muted); }
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(224,82,82,.2); }
+  50% { box-shadow: 0 0 0 5px rgba(224,82,82,.1); }
+}
+
+/* ===== DONUT CHART ===== */
+.summary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.donut-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.donut-wrap {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+.donut-wrap svg { transform: rotate(-90deg); }
+.donut-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+}
+.donut-text .pct { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); }
+.donut-text .sub { font-size: .6rem; color: var(--text-secondary); }
+.donut-legend { flex: 1; }
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: .78rem;
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.legend-label { color: var(--text-secondary); flex: 1; }
+.legend-count { font-weight: 700; color: var(--text-primary); }
+
+/* ===== ADD CHILD FORM ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(71,60,51,.4);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: var(--shadow-lg);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.modal-header h2 { font-size: 1.2rem; font-weight: 700; }
+.btn-close {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: var(--brown-light);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: .82rem; font-weight: 600; color: var(--text-primary); margin-bottom: 7px; }
+.form-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: .9rem;
+  color: var(--text-primary);
+  background: var(--white);
+  transition: border-color .15s;
+  outline: none;
+}
+.form-input:focus { border-color: var(--sage); box-shadow: 0 0 0 3px var(--sage-light); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.radio-group { display: flex; gap: 12px; }
+.radio-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: .85rem;
+  transition: all .15s;
+}
+.radio-label input { display: none; }
+.radio-label.checked { border-color: var(--sage); background: var(--sage-light); color: #4A6A20; font-weight: 600; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  border: none;
+  text-decoration: none;
+}
+.btn-primary { background: var(--sage); color: var(--white); }
+.btn-primary:hover { background: #8BA850; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(171,194,112,.4); }
+.btn-secondary { background: var(--brown-light); color: var(--text-primary); }
+.btn-secondary:hover { background: var(--border); }
+.btn-danger { background: var(--danger-light); color: var(--danger); }
+.btn-full { width: 100%; justify-content: center; }
+.btn-lg { padding: 14px 28px; font-size: .95rem; }
+
+/* ===== DETAIL PAGE ===== */
+.child-detail-header {
+  background: linear-gradient(135deg, var(--brown) 0%, #2C2420 100%);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  color: var(--white);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.child-detail-header::after {
+  content: '💉';
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 5rem;
+  opacity: .07;
+}
+
+.child-detail-info h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+.child-detail-info p { font-size: .85rem; opacity: .7; }
+.detail-stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+.detail-stat {
+  background: rgba(255,255,255,.1);
+  border-radius: 8px;
+  padding: 6px 12px;
+  text-align: center;
+}
+.detail-stat .val { font-size: 1.1rem; font-weight: 800; }
+.detail-stat .lbl { font-size: .65rem; opacity: .6; text-transform: uppercase; }
+
+/* ===== FILTER TABS ===== */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  background: var(--white);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  width: fit-content;
+}
+.filter-tab {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  transition: all .15s;
+}
+.filter-tab.active {
+  background: var(--brown);
+  color: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+.filter-tab:not(.active):hover { background: var(--brown-light); color: var(--text-primary); }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+.empty-state-icon { font-size: 4rem; margin-bottom: 16px; opacity: .5; }
+.empty-state h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); }
+.empty-state p { font-size: .85rem; color: var(--text-secondary); margin-bottom: 24px; max-width: 300px; margin-left: auto; margin-right: auto; }
+
+/* ===== ALERT BANNER ===== */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  font-size: .85rem;
+}
+.alert-banner.danger {
+  background: var(--danger-light);
+  border: 1.5px solid #F8C8C8;
+  color: var(--danger);
+}
+.alert-banner.info {
+  background: var(--yellow-light);
+  border: 1.5px solid #FFE5A0;
+  color: #8A6A00;
+}
+.alert-banner-icon { font-size: 1.2rem; flex-shrink: 0; }
+.alert-banner-text { flex: 1; }
+.alert-banner-text strong { display: block; font-weight: 700; margin-bottom: 1px; }
+
+/* ===== MOBILE ===== */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border-top: 1.5px solid var(--border);
+  padding: 8px 0 env(safe-area-inset-bottom, 8px);
+  z-index: 50;
+}
+.mobile-nav-items { display: flex; }
+.mobile-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: .6rem;
+  font-weight: 500;
+  transition: color .15s;
+}
+.mobile-nav-item .mob-icon { font-size: 1.3rem; }
+.mobile-nav-item.active { color: var(--sage); }
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .hamburger-btn { display: flex; }
+  .mobile-nav { display: block; }
+  .main-content { padding-bottom: 70px; }
+  .page { padding: 16px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .children-grid { grid-template-columns: 1fr; }
+  .summary-row { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .vaccine-table th:nth-child(3),
+  .vaccine-table td:nth-child(3) { display: none; }
+  .topbar { padding: 12px 16px; }
+  .child-detail-header { flex-direction: column; align-items: flex-start; }
+  .detail-stats { flex-wrap: wrap; }
+  .filter-tabs { flex-wrap: wrap; }
+  .campaign-card { flex-direction: column; }
+  .campaign-icon-wrap { width: 40px; height: 40px; }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .donut-card { flex-direction: column; }
+}
+
+/* ===== MOBILE SIDEBAR OVERLAY ===== */
+.mobile-sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+.mobile-sidebar-overlay.open { display: block; }
+.mobile-sidebar-overlay .overlay-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+}
+.mobile-sidebar-overlay .sidebar {
+  display: flex;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 260px;
+}
+
+/* ===== APPLY VACCINE DETAIL ===== */
+.apply-form {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  padding: 20px;
+  margin-top: 16px;
+}
+.apply-form h4 { font-size: .9rem; font-weight: 700; margin-bottom: 16px; color: var(--text-primary); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--brown);
+  color: var(--white);
+  padding: 12px 22px;
+  border-radius: 50px;
+  font-size: .85rem;
+  font-weight: 500;
+  opacity: 0;
+  transition: all .3s;
+  z-index: 999;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== VACCINE CARD GRID (vaccine list page) ===== */
+.vaccines-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.vaccine-info-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  transition: box-shadow .2s, transform .2s;
+  cursor: pointer;
+}
+.vaccine-info-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.vaccine-info-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.vaccine-badge-big {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--sage), #8BA850);
+  color: var(--white);
+  font-size: .65rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+.vaccine-info-card h4 { font-size: .88rem; font-weight: 700; color: var(--text-primary); }
+.vaccine-info-card p { font-size: .75rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px; }
+.diseases-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.disease-tag {
+  padding: 2px 8px;
+  background: var(--sage-light);
+  color: #4A6A20;
+  border-radius: 20px;
+  font-size: .67rem;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-text">
+          <h1> Vacinação Digital </h1>
+          <span>Saúde Infantil</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu</div>
+      <button class="nav-item active" onclick="navigateTo('home', this)">
+        <span class="nav-icon"> Início </span> 
+      </button>
+      <button class="nav-item" onclick="navigateTo('children', this)">
+        <span class="nav-icon"> Crianças  </span> 
+      </button>
+      <button class="nav-item" onclick="navigateTo('vaccines', this)">
+        <span class="nav-icon"> Vacinas </span> 
+      </button>
+      <button class="nav-item" onclick="navigateTo('campaigns', this)">
+        <span class="nav-icon">  Campanhas </span>
+        <span class="nav-badge" id="campaigns-badge">1</span>
+      </button>
+    </nav>
+    <div class="sidebar-children">
+      <div class="children-label">Minhas Crianças</div>
+      <div id="sidebar-children-list"></div>
+      <button class="btn-add-child-sidebar" onclick="openAddChildModal()">
+        <span>＋</span> Adicionar criança
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="hamburger-btn" onclick="toggleMobileSidebar()" id="hamburger-btn">☰</button>
+        <div class="topbar-left" id="topbar-title">
+          <h2> Bem-vindo ao carteira vacina digital </h2>
+          <p>Acompanhe a vacinação das suas crianças</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-icon" onclick="openAddChildModal()" title="Adicionar criança">＋</button>
+      </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <div class="stats-grid" id="home-stats"></div>
+
+      <!-- Active campaigns alert -->
+      <div id="campaigns-alert"></div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Minhas Crianças</div>
+          <div class="section-subtitle">Situação vacinal geral</div>
+        </div>
+        <button class="btn-link" onclick="navigateTo('children', null)">Ver todas →</button>
+      </div>
+      <div class="children-grid" id="home-children"></div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Campanhas Ativas</div>
+          <div class="section-subtitle">Não perca os prazos</div>
+        </div>
+        <button class="btn-link" onclick="navigateTo('campaigns', null)">Ver todas →</button>
+      </div>
+      <div id="home-campaigns"></div>
+    </div>
+
+    <!-- CHILDREN PAGE -->
+    <div class="page" id="page-children">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div>
+          <div class="section-title">Crianças Cadastradas</div>
+          <div class="section-subtitle" id="children-count-label">Gerencie o acompanhamento vacinal</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddChildModal()">＋ Nova criança</button>
+      </div>
+      <div class="children-grid" id="children-list-page"></div>
+      <div id="children-empty" style="display:none;">
+        <div class="empty-state">
+          <div class="empty-state-icon"></div>
+          <h3>Nenhuma criança cadastrada</h3>
+          <p>Adicione a primeira criança para começar a acompanhar a jornada de vacinação.</p>
+          <button class="btn btn-primary btn-lg" onclick="openAddChildModal()">Cadastrar primeira criança</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHILD DETAIL PAGE -->
+    <div class="page" id="page-child-detail">
+      <button onclick="navigateTo('children', null)" style="display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:.85rem;margin-bottom:16px;padding:0;">
+        ← Voltar
+      </button>
+      <div id="child-detail-content"></div>
+    </div>
+
+    <!-- VACCINES PAGE -->
+    <div class="page" id="page-vaccines">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div>
+          <div class="section-title">Calendário Vacinal</div>
+          <div class="section-subtitle">Vacinas do Programa Nacional de Imunizações (PNI)</div>
+        </div>
+      </div>
+      <div class="vaccines-grid" id="vaccines-list"></div>
+    </div>
+
+    <!-- CAMPAIGNS PAGE -->
+    <div class="page" id="page-campaigns">
+      <div class="section-header" style="margin-bottom:20px;">
+        <div>
+          <div class="section-title">Campanhas de Vacinação</div>
+          <div class="section-subtitle">Fique por dentro das campanhas do Ministério da Saúde</div>
+        </div>
+      </div>
+      <div id="campaigns-list-full"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <div class="mobile-nav-items">
+    <button class="mobile-nav-item active" onclick="navigateTo('home', this)" data-page="home">
+      <span class="mob-icon"> Início</span>
+    </button>
+    <button class="mobile-nav-item" onclick="navigateTo('children', this)" data-page="children">
+      <span class="mob-icon"> Crianças </span>
+    </button>
+    <button class="mobile-nav-item" onclick="navigateTo('vaccines', this)" data-page="vaccines">
+      <span class="mob-icon"> Vacinas </span>
+    </button>
+    <button class="mobile-nav-item" onclick="navigateTo('campaigns', this)" data-page="campaigns">
+      <span class="mob-icon"> Campanhas </span>
+    </button>
+  </div>
+</div>
+
+<!-- MOBILE SIDEBAR OVERLAY -->
+<div class="mobile-sidebar-overlay" id="mobile-sidebar-overlay" onclick="closeMobileSidebar(event)">
+  <div class="overlay-bg"></div>
+  <aside class="sidebar" style="position:absolute">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-text"><h1>Vacinação </h1><span>Saúde Infantil</span></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu</div>
+      <button class="nav-item" onclick="navigateTo('home',null);closeMobileSidebar()"> Início</button>
+      <button class="nav-item" onclick="navigateTo('children',null);closeMobileSidebar()">Crianças</button>
+      <button class="nav-item" onclick="navigateTo('vaccines',null);closeMobileSidebar()">Vacinas</button>
+      <button class="nav-item" onclick="navigateTo('campaigns',null);closeMobileSidebar()">Campanhas</button>
+    </nav>
+    <div class="sidebar-children">
+      <div class="children-label">Minhas Crianças</div>
+      <div id="mobile-sidebar-children"></div>
+      <button class="btn-add-child-sidebar" onclick="openAddChildModal();closeMobileSidebar()">＋ Adicionar criança</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ADD CHILD MODAL -->
+<div class="modal-overlay" id="add-child-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2> Cadastrar Criança</h2>
+      <button class="btn-close" onclick="closeAddChildModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nome completo *</label>
+      <input class="form-input" type="text" id="form-name">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Data de nascimento *</label>
+        <input class="form-input" type="date" id="form-birthdate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo sanguíneo</label>
+        <select class="form-input" id="form-blood">
+          <option value="">Não sei</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Sexo *</label>
+      <div class="radio-group">
+        <label class="radio-label checked" id="radio-m" onclick="selectGender('M')">
+          <input type="radio" name="gender" value="M" checked>
+           Masculino
+        </label>
+        <label class="radio-label" id="radio-f" onclick="selectGender('F')">
+          <input type="radio" name="gender" value="F">
+           Feminino
+        </label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nome do responsável</label>
+      <input class="form-input" type="text" id="form-guardian">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeAddChildModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveChild()">Cadastrar criança</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLY VACCINE MODAL -->
+<div class="modal-overlay" id="apply-vaccine-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2> Registrar Vacinação</h2>
+      <button class="btn-close" onclick="closeApplyModal()">✕</button>
+    </div>
+    <div id="apply-modal-content"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeApplyModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" onclick="confirmApply()">Confirmar vacinação</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA LAYER =====
+const AVATARCOLORS = ['#ABC270','#FDA769','#FEC868','#7BAFD4','#C48BB8','#5BAFA6'];
+
+class StorageService {
+  get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+  set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+}
+
+class ChildModel {
+  constructor(d) {
+    this.id = d.id || (Date.now().toString(36) + Math.random().toString(36).substr(2));
+    this.name = d.name || '';
+    this.birthDate = d.birthDate;
+    this.gender = d.gender || 'M';
+    this.bloodType = d.bloodType || '';
+    this.guardianName = d.guardianName || '';
+    this.colorIndex = d.colorIndex !== undefined ? d.colorIndex : Math.floor(Math.random() * AVATARCOLORS.length);
+    this.createdAt = d.createdAt || new Date().toISOString();
+  }
+  get ageInMonths() {
+    const today = new Date(), birth = new Date(this.birthDate);
+    return (today.getFullYear() - birth.getFullYear()) * 12 + (today.getMonth() - birth.getMonth());
+  }
+  get ageDisplay() {
+    const m = this.ageInMonths;
+    if (m < 1) return 'Recém-nascido';
+    if (m < 12) return `${m} ${m===1?'mês':'meses'}`;
+    const y = Math.floor(m/12), rm = m%12;
+    if (rm === 0) return `${y} ${y===1?'ano':'anos'}`;
+    return `${y} ${y===1?'ano':'anos'} e ${rm} ${rm===1?'mês':'meses'}`;
+  }
+  get initials() {
+    return this.name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase();
+  }
+  get avatarColor() { return AVATARCOLORS[this.colorIndex % AVATARCOLORS.length]; }
+}
+
+class VaccinationRecord {
+  constructor(d) {
+    this.id = d.id || (Date.now().toString(36) + Math.random().toString(36).substr(2));
+    this.childId = d.childId;
+    this.vaccineId = d.vaccineId;
+    this.vaccineName = d.vaccineName;
+    this.vaccineAbbrev = d.vaccineAbbrev;
+    this.doseNumber = d.doseNumber;
+    this.totalDoses = d.totalDoses;
+    this.scheduledDate = d.scheduledDate;
+    this.appliedDate = d.appliedDate || null;
+    this.status = d.status || 'upcoming';
+    this.recommendedAgeMonths = d.recommendedAgeMonths;
+    this.batchNumber = d.batchNumber || '';
+    this.healthUnit = d.healthUnit || '';
+    this.professionalName = d.professionalName || '';
+    this.notes = d.notes || '';
+  }
+  get doseLabel() { return this.totalDoses===1 ? 'Dose única' : `${this.doseNumber}ª dose`; }
+}
+
+// ===== VACCINE SCHEDULE DATA =====
+const VACCINES_DATA = [   
+  { id:'bcg', name:'BCG', abbrev:'BCG', desc:'Protege contra as formas graves de tuberculose, como meningite e miliar.', diseases:['Tuberculose'], schedule:[0], doses:1, sideEffects:['Nódulo local','Cicatriz pequena no braço'] },
+  { id:'hep-b', name:'Hepatite B', abbrev:'Hep B', desc:'Previne a hepatite B, infecção viral grave que ataca o fígado.', diseases:['Hepatite B'], schedule:[0,1,6], doses:3, sideEffects:['Dor local','Febre baixa'] },
+  { id:'penta', name:'Pentavalente', abbrev:'Penta', desc:'Protege contra difteria, tétano, coqueluche, meningite por Hib e hepatite B.', diseases:['Difteria','Tétano','Coqueluche','Meningite Hib','Hepatite B'], schedule:[2,4,6], doses:3, sideEffects:['Febre','Irritabilidade','Dor local'] },
+  { id:'vip', name:'Poliomielite Injetável (VIP)', abbrev:'VIP', desc:'Protege contra a poliomielite (paralisia infantil) na forma injetável.', diseases:['Poliomielite'], schedule:[2,4,6], doses:3, sideEffects:['Dor local leve'] },
+  { id:'vop', name:'Poliomielite Oral (VOP)', abbrev:'VOP', desc:'Reforço para poliomielite em gotas orais (bivalente).', diseases:['Poliomielite'], schedule:[15,60], doses:2, sideEffects:['Raramente causa desconforto'] },
+  { id:'pneumo 10', name:'Pneumocócica 10-valente', abbrev:'Pneumo 10', desc:'Protege contra pneumonia, meningite e otite causadas pelo pneumococo.', diseases:['Pneumonia','Meningite pneumocócica','Otite media'], schedule:[2,4,12], doses:3, sideEffects:['Febre','Irritabilidade','Dor local'] },
+  { id:'rota', name:'Rotavírus (VORH)', abbrev:'Rota', desc:'Previne diarreias graves por rotavírus, principal causa de internação por diarreia em bebês.', diseases:['Gastroenterite por rotavírus'], schedule:[2,4], doses:2, sideEffects:['Irritabilidade','Diarreia leve'] },
+  { id:'meningo-c', name:'Meningocócica C', abbrev:'Meningo C', desc:'Protege contra meningite e meningococcemia pelo sorogrupo C.', diseases:['Meningite meningocócica C'], schedule:[3,5,12], doses:3, sideEffects:['Febre','Dor local','Irritabilidade'] },
+  { id:'fa', name:'Febre Amarela', abbrev:'FA', desc:'Protege contra a febre amarela, doença grave transmitida por mosquitos.', diseases:['Febre amarela'], schedule:[9,48], doses:2, sideEffects:['Febre','Dor de cabeça','Dor muscular'] },
+  { id:'scr', name:'Tríplice Viral (SCR)', abbrev:'SCR', desc:'Protege contra sarampo, caxumba e rubéola.', diseases:['Sarampo','Caxumba','Rubéola'], schedule:[12,15], doses:2, sideEffects:['Febre','Erupção cutânea leve'] },
+  { id:'varicela', name:'Varicela', abbrev:'Varicela', desc:'Protege contra varicela (catapora), altamente contagiosa.', diseases:['Varicela (Catapora)'], schedule:[15], doses:1, sideEffects:['Erupção leve','Febre baixa'] },
+  { id:'hep-a', name:'Hepatite A', abbrev:'Hep A', desc:'Previne a hepatite A, infecção intestinal grave.', diseases:['Hepatite A'], schedule:[15], doses:1, sideEffects:['Dor local','Fadiga leve'] },
+  { id:'dtp', name:'DTP (Reforço)', abbrev:'DTP', desc:'Reforço contra difteria, tétano e coqueluche para crianças maiores.', diseases:['Difteria','Tétano','Coqueluche'], schedule:[15,48], doses:2, sideEffects:['Febre','Dor local','Inchaço'] },
+  { id:'hpv', name:'HPV Quadrivalente', abbrev:'HPV', desc:'Protege contra o papilomavírus humano, prevenindo cânceres relacionados.', diseases:['Câncer de colo de útero','Verrugas genitais'], schedule:[108,120], doses:2, sideEffects:['Dor local','Tontura','Febre'] },
+];
+
+const CAMPAIGNS_DATA = [
+  { id:'c1', title:'Campanha Nacional de Vacinação contra Poliomielite', desc:'Todas as crianças menores de 5 anos devem ser vacinadas contra a poliomielite, independentemente da situação vacinal anterior. Leve a caderneta de vacinação!', vaccines:['Poliomielite (VOP)'], minAge:0, maxAge:59, start:'2025-06-09', end:'2025-06-27', organizer:'Ministério da Saúde', national:true },
+  { id:'c2', title:'Campanha Nacional de Multivacinação', desc:'Atualize a caderneta de vacinação! A campanha oferece todas as vacinas do Calendário Nacional para crianças menores de 5 anos.', vaccines:['Todas as vacinas infantis'], minAge:0, maxAge:59, start:'2025-07-14', end:'2025-07-25', organizer:'Ministério da Saúde', national:true },
+  { id:'c3', title:'Campanha de Vacinação contra a Gripe (Influenza)', desc:'Crianças de 6 meses a 6 anos fazem parte do grupo prioritário. A vacina da gripe é renovada anualmente e protege contra as cepas mais circulantes.', vaccines:['Influenza'], minAge:6, maxAge:71, start:'2025-04-07', end:'2025-05-31', organizer:'Ministério da Saúde', national:true },
+  { id:'c4', title:'Dia D de Vacinação contra o Sarampo', desc:'Intensificação da vacinação contra o sarampo para crianças de 1 a 4 anos. Sarampo é altamente contagioso — proteja seu filho!', vaccines:['Tríplice Viral (SCR)'], minAge:12, maxAge:47, start:'2025-08-09', end:'2025-08-09', organizer:'Secretaria Municipal de Saúde', national:false },
+];
+
+// ===== SERVICES =====
+const storage = new StorageService();
+
+function getChildren() {
+  return (storage.get('vk_children') || []).map(d => new ChildModel(d));
+}
+function saveChildren(list) {
+  storage.set('vk_children', list.map(c => ({ ...c })));
+}
+function addChild(data) {
+  const list = getChildren();
+  const child = new ChildModel(data);
+  list.push(child);
+  saveChildren(list);
+  return child;
+}
+
+function getRecords(childId) {
+  return (storage.get(`vk_records_${childId}`) || []).map(d => new VaccinationRecord(d));
+}
+function saveRecords(childId, records) {
+  storage.set(`vk_records_${childId}`, records.map(r => ({ ...r })));
+}
+
+function generateSchedule(child) {
+  const existing = getRecords(child.id);
+  if (existing.length > 0) return existing;
+
+  const records = [];
+  const birth = new Date(child.birthDate);
+  const today = new Date();
+
+  VACCINES_DATA.forEach(vac => {
+    vac.schedule.forEach((ageMonths, idx) => {
+      const scheduled = new Date(birth);
+      scheduled.setMonth(scheduled.getMonth() + ageMonths);
+
+      let status;
+      const isPast = scheduled <= today;
+      const childOldEnough = child.ageInMonths >= ageMonths;
+
+      if (!childOldEnough) status = 'upcoming';
+      else if (!isPast) status = 'pending';
+      else status = 'pending';
+
+      records.push(new VaccinationRecord({
+        childId: child.id,
+        vaccineId: vac.id,
+        vaccineName: vac.name,
+        vaccineAbbrev: vac.abbrev,
+        doseNumber: idx + 1,
+        totalDoses: vac.doses,
+        scheduledDate: scheduled.toISOString(),
+        status,
+        recommendedAgeMonths: ageMonths,
+      }));
+    });
+  });
+
+  saveRecords(child.id, records);
+  return records;
+}
+
+function refreshOverdue(childId) {
+  const records = getRecords(childId);
+  const today = new Date();
+  const updated = records.map(r => {
+    if ((r.status === 'pending' || r.status === 'upcoming') && new Date(r.scheduledDate) < today && r.status !== 'completed') {
+      if (new Date(r.scheduledDate) < today && r.status !== 'completed') {
+        const child = getChildren().find(c => c.id === childId);
+        if (child && child.ageInMonths >= r.recommendedAgeMonths) {
+          return new VaccinationRecord({ ...r, status: 'overdue' });
+        }
+      }
+    }
+    return r;
+  });
+  saveRecords(childId, updated);
+  return updated;
+}
+
+function getSummary(childId) {
+  const records = refreshOverdue(childId);
+  const total = records.length;
+  const completed = records.filter(r=>r.status==='completed').length;
+  const pending = records.filter(r=>r.status==='pending').length;
+  const overdue = records.filter(r=>r.status==='overdue').length;
+  const upcoming = records.filter(r=>r.status==='upcoming').length;
+  return { total, completed, pending, overdue, upcoming, pct: total ? Math.round(completed/total*100) : 0 };
+}
+
+// Campaign helpers
+function getCampaignStatus(c) {
+  const today = new Date(), s = new Date(c.start), e = new Date(c.end);
+  if (today < s) return 'upcoming';
+  if (today > e) return 'ended';
+  return 'active';
+}
+function daysLeft(endDateStr) {
+  const diff = new Date(endDateStr) - new Date();
+  return Math.ceil(diff / 86400000);
+}
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString('pt-BR');
+}
+function ageDisplay(months) {
+  if (months < 12) return `${months}m`;
+  return `${Math.floor(months/12)}a`;
+}
+
+// ===== STATE =====
+let currentPage = 'home';
+let selectedChildId = null;
+let pendingApplyRecord = null;
+let formGender = 'M';
+
+// ===== NAVIGATION =====
+function navigateTo(page, btnEl, childId) {
+  currentPage = page;
+  if (childId) selectedChildId = childId;
+
+  // hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + (page === 'child-detail' ? 'child-detail' : page)).classList.add('active');
+
+  // update sidebar nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.child-nav-item').forEach(n => n.classList.remove('active'));
+
+  // update mobile nav
+  document.querySelectorAll('.mobile-nav-item').forEach(n => n.classList.remove('active'));
+  if (btnEl) {
+    if (btnEl.classList.contains('mobile-nav-item')) {
+      btnEl.classList.add('active');
+    }
+  }
+
+  updateTopbar(page, childId);
+  renderPage(page);
+}
+
+function updateTopbar(page, childId) {
+  const el = document.getElementById('topbar-title');
+  const titles = {
+    home: ['Bem-vindo ao Carteira de Vacinação Digital', 'Acompanhe a vacinação das suas crianças'],
+    children: ['Crianças', 'Gerencie o acompanhamento de cada criança'],
+    vaccines: ['Calendário Vacinal', 'Vacinas do Programa Nacional de Imunizações'],
+    campaigns: ['Campanhas de Vacinação', 'Campanhas ativas e programadas'],
+    'child-detail': ['Carteira Vacinal', 'Histórico detalhado de vacinação'],
+  };
+  const t = titles[page] || titles.home;
+  if (page === 'child-detail' && childId) {
+    const child = getChildren().find(c=>c.id===childId);
+    if (child) {
+      el.innerHTML = `<h2>${child.name}</h2><p>${child.ageDisplay} • Histórico de vacinação</p>`;
+      return;
+    }
+  }
+  el.innerHTML = `<h2>${t[0]}</h2><p>${t[1]}</p>`;
+}
+
+function renderPage(page) {
+  if (page === 'home') renderHome();
+  else if (page === 'children') renderChildren();
+  else if (page === 'child-detail') renderChildDetail();
+  else if (page === 'vaccines') renderVaccines();
+  else if (page === 'campaigns') renderCampaigns();
+  renderSidebar();
+}
+
+// ===== RENDER SIDEBAR =====
+function renderSidebar() {
+  const children = getChildren();
+  const listHtml = children.map(c => {
+    const sum = getSummary(c.id);
+    const hasBadge = sum.overdue > 0;
+    return `<button class="child-nav-item ${selectedChildId===c.id?'active':''}"
+      onclick="navigateTo('child-detail',null,'${c.id}')">
+      <div class="child-nav-info">
+        <h4>${c.name.split(' ')[0]}</h4>
+        <p>${c.ageDisplay}</p>
+      </div>
+      ${hasBadge ? `<span class="nav-badge">${sum.overdue}</span>` : ''}
+    </button>`;
+  }).join('');
+
+  ['sidebar-children-list','mobile-sidebar-children'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = listHtml;
+  });
+
+  // active campaigns badge
+  const activeC = CAMPAIGNS_DATA.filter(c=>getCampaignStatus(c)==='active').length;
+  const badge = document.getElementById('campaigns-badge');
+  if (badge) { badge.textContent = activeC; badge.style.display = activeC ? '' : 'none'; }
+}
+
+// ===== RENDER HOME =====
+function renderHome() {
+  const children = getChildren();
+  let totalCompleted = 0, totalOverdue = 0, totalPending = 0;
+
+  children.forEach(c => {
+    const s = getSummary(c.id);
+    totalCompleted += s.completed;
+    totalOverdue += s.overdue;
+    totalPending += s.pending;
+  });
+
+  const activeC = CAMPAIGNS_DATA.filter(c=>getCampaignStatus(c)==='active').length;
+
+  document.getElementById('home-stats').innerHTML = `
+    <div class="stat-card sage">
+      <div class="stat-value">${children.length}</div>
+      <div class="stat-label">Crianças cadastradas</div>
+    </div>
+    <div class="stat-card sage">
+      <div class="stat-value">${totalCompleted}</div>
+      <div class="stat-label">Vacinas aplicadas</div>
+    </div>
+    <div class="stat-card ${totalOverdue>0?'danger':'yellow'}">
+      <div class="stat-value">${totalOverdue}</div>
+      <div class="stat-label">Em atraso</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-value">${activeC}</div>
+      <div class="stat-label">Campanhas ativas</div>
+    </div>`;
+
+  // Alert
+  const alertEl = document.getElementById('campaigns-alert');
+  if (activeC > 0) {
+    const camp = CAMPAIGNS_DATA.find(c=>getCampaignStatus(c)==='active');
+    alertEl.innerHTML = `<div class="alert-banner info">
+      <div class="alert-banner-text">
+        <strong>Campanha ativa: ${camp.title}</strong>
+        Válida até ${fmtDate(camp.end)} • <button onclick="navigateTo('campaigns',null)" class="btn-link" style="font-size:.82rem">Ver detalhes</button>
+      </div>
+    </div>`;
+  } else alertEl.innerHTML = '';
+
+  // Children cards
+  const homeChildren = document.getElementById('home-children');
+  if (children.length === 0) {
+    homeChildren.innerHTML = `<div style="grid-column:1/-1">
+      <div class="empty-state">
+        <h3>Comece aqui!</h3>
+        <p>Cadastre sua primeira criança para visualizar e acompanhar a jornada de vacinação.</p>
+        <button class="btn btn-primary btn-lg" onclick="openAddChildModal()">Cadastrar criança</button>
+      </div>
+    </div>`;
+  } else {
+    homeChildren.innerHTML = children.map(c => childCardHtml(c)).join('');
+  }
+
+  // Home campaigns (active only)
+  const activeCamps = CAMPAIGNS_DATA.filter(c=>getCampaignStatus(c)==='active');
+  document.getElementById('home-campaigns').innerHTML = activeCamps.length
+    ? `<div class="campaigns-list">${activeCamps.map(campaignCardHtml).join('')}</div>`
+    : `<div style="color:var(--text-secondary);font-size:.85rem;padding:12px 0;">Nenhuma campanha ativa no momento. <button class="btn-link" onclick="navigateTo('campaigns',null)">Ver próximas campanhas →</button></div>`;
+}
+
+function childCardHtml(child) {
+  const s = getSummary(child.id);
+  return `<div class="child-card" onclick="navigateTo('child-detail',null,'${child.id}')">
+    <div class="child-card-header">
+      <div class="child-card-info">
+        <h3>${child.name}</h3>
+        <p>${child.ageDisplay} • ${child.gender==='M'?'Masculino':'Feminino'}${child.bloodType?` • ${child.bloodType}`:''}</p>
+      </div>
+    </div>
+    <div class="child-card-badges">
+      <span class="badge badge-sage"> ${s.completed} aplicadas</span>
+      ${s.overdue>0?`<span class="badge badge-danger">${s.overdue} em atraso</span>`:''}
+      ${s.pending>0&&s.overdue===0?`<span class="badge badge-yellow">${s.pending} pendentes</span>`:''}
+      <span class="badge badge-gray"> ${s.upcoming} futuras</span>
+    </div>
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-label">Progresso vacinal</span>
+        <span class="progress-pct">${s.pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${s.pct}%"></div></div>
+    </div>
+  ${s.overdue>0?`<div class="card-alert"> ${s.overdue} vacina${s.overdue>1?'s':''} em atraso — ação necessária</div>`:''}
+
+<button 
+  class="btn-delete"
+  onclick="event.stopPropagation(); deleteChild('${child.id}')">
+  Excluir
+</button>
+
+  </div>`;
+}
+
+// ===== RENDER CHILDREN PAGE =====
+function renderChildren() {
+  const children = getChildren();
+  const label = document.getElementById('children-count-label');
+  label.textContent = `${children.length} criança${children.length!==1?'s':''} cadastrada${children.length!==1?'s':''}`;
+
+  const listEl = document.getElementById('children-list-page');
+  const emptyEl = document.getElementById('children-empty');
+
+  if (children.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+  } else {
+    emptyEl.style.display = 'none';
+    listEl.innerHTML = children.map(c => childCardHtml(c)).join('');
+  }
+}
+function deleteChild(id) {
+  if (!confirm("Deseja excluir essa criança?")) return;
+
+  const children = getChildren().filter(c => c.id !== id);
+
+  storage.set('vk_children', children);
+
+  renderChildren();
+  renderHome();
+}
+// ===== RENDER CHILD DETAIL =====
+function renderChildDetail() {
+  if (!selectedChildId) return;
+  const children = getChildren();
+  const child = children.find(c=>c.id===selectedChildId);
+  if (!child) { navigateTo('children', null); return; }
+
+  generateSchedule(child);
+  const records = refreshOverdue(child.id);
+  const s = getSummary(child.id);
+
+  const content = document.getElementById('child-detail-content');
+
+  // Donut SVG
+  const r = 42, circ = 2*Math.PI*r;
+  const pctFill = circ - (s.pct/100)*circ;
+
+  const overdueRecords = records.filter(r=>r.status==='overdue');
+
+  content.innerHTML = `
+    <div class="child-detail-header">
+      <div class="child-detail-info">
+        <h2>${child.name}</h2>
+        <p>${child.ageDisplay} • ${child.gender==='M'?' Masculino':' Feminino'}${child.bloodType?` • 🩸 ${child.bloodType}`:''}</p>
+        <div class="detail-stats">
+          <div class="detail-stat"><div class="val">${s.completed}</div><div class="lbl">Feitas</div></div>
+          <div class="detail-stat"><div class="val">${s.overdue}</div><div class="lbl">Atraso</div></div>
+          <div class="detail-stat"><div class="val">${s.pending}</div><div class="lbl">Pendentes</div></div>
+          <div class="detail-stat"><div class="val">${s.upcoming}</div><div class="lbl">Futuras</div></div>
+          <div class="detail-stat"><div class="val">${s.pct}%</div><div class="lbl">Progresso</div></div>
+        </div>
+      </div>
+    </div>
+
+    ${overdueRecords.length>0?`<div class="alert-banner danger" style="margin-bottom:20px;">
+      <div class="alert-banner-text">
+        <strong>${overdueRecords.length} vacina${overdueRecords.length>1?'s':''} em atraso</strong>
+        ${overdueRecords.map(r=>`${r.vaccineName} (${r.doseLabel})`).join(' • ')} — Atualize a caderneta o quanto antes.
+      </div>
+    </div>`:''}
+
+    <div class="summary-row">
+      <div class="donut-card">
+        <div class="donut-wrap">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--sage-light)" stroke-width="12"/>
+            <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--sage)" stroke-width="12"
+              stroke-dasharray="${circ}" stroke-dashoffset="${pctFill}"
+              stroke-linecap="round" style="transition:stroke-dashoffset .8s ease"/>
+          </svg>
+          <div class="donut-text"><div class="pct">${s.pct}%</div><div class="sub">concluído</div></div>
+        </div>
+        <div class="donut-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div><span class="legend-label">Aplicadas</span><span class="legend-count">${s.completed}</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div><span class="legend-label">Em atraso</span><span class="legend-count">${s.overdue}</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div><span class="legend-label">Pendentes</span><span class="legend-count">${s.pending}</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--text-muted)"></div><span class="legend-label">Futuras</span><span class="legend-count">${s.upcoming}</span></div>
+        </div>
+      </div>
+      <div style="background:var(--white);border-radius:var(--radius-md);border:1.5px solid var(--border);padding:24px;">
+        <div style="font-size:.82rem;color:var(--text-secondary);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;">Próximas vacinas</div>
+        ${records.filter(r=>r.status==='pending'||r.status==='overdue').slice(0,4).map(r=>`
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+            <div class="vaccine-abbrev ${r.status}" style="width:36px;height:36px;font-size:.6rem;">${r.vaccineAbbrev}</div>
+            <div style="flex:1;">
+              <div style="font-size:.8rem;font-weight:600;">${r.vaccineName}</div>
+              <div style="font-size:.7rem;color:var(--text-secondary);">${r.doseLabel} • ${ageDisplay(r.recommendedAgeMonths)}</div>
+            </div>
+            <span class="status-dot ${r.status}">${r.status==='overdue'?'Atrasada':'Pendente'}</span>
+          </div>`).join('')}
+        ${records.filter(r=>r.status==='pending'||r.status==='overdue').length===0?'<div style="color:var(--text-muted);font-size:.82rem;text-align:center;padding:20px 0;">🎉 Nenhuma pendência!</div>':''}
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">Histórico Vacinal Completo</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-danger" style="padding:7px 14px;font-size:.78rem;" onclick="deleteChild('${child.id}')">🗑 Remover criança</button>
+      </div>
+    </div>
+
+    <div class="filter-tabs" id="detail-filter">
+      <button class="filter-tab active" onclick="filterRecords('all',this)">Todas (${s.total})</button>
+      <button class="filter-tab" onclick="filterRecords('completed',this)">Feitas (${s.completed})</button>
+      <button class="filter-tab" onclick="filterRecords('overdue',this)"> Atraso (${s.overdue})</button>
+      <button class="filter-tab" onclick="filterRecords('pending',this)">Pendentes (${s.pending})</button>
+      <button class="filter-tab" onclick="filterRecords('upcoming',this)">Futuras (${s.upcoming})</button>
+    </div>
+
+    <div class="vaccine-table-wrap">
+      <table class="vaccine-table" id="vaccine-table">
+        <thead>
+          <tr>
+            <th>Vacina</th>
+            <th>Data prevista</th>
+            <th>Data aplicada</th>
+            <th>Situação</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="vaccine-table-body">
+          ${renderVaccineRows(records, 'all')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderVaccineRows(records, filter) {
+  const filtered = filter === 'all' ? records : records.filter(r => r.status === filter);
+  
+  if (filtered.length === 0) {
+    return `<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted);">Nenhum registro nessa categoria</td></tr>`;
+  }
+
+  return filtered.map(r => {
+    const statusClass = r.status || 'pending';
+
+    let actionHtml = '';
+    if (r.status === 'completed') {
+      actionHtml = '<span style="font-size:.78rem;color:var(--text-secondary);">✔ Concluída</span>';
+    } else {
+      actionHtml = `<button class="btn btn-primary" style="padding:5px 12px;font-size:.75rem;" onclick="openApplyModal('${r.id}')">Registrar</button>`;
+    }
+
+    return `
+    <tr>
+      <td>
+        <div class="vaccine-name-cell">
+          <div class="vaccine-abbrev ${statusClass}">${r.vaccineAbbrev || '--'}</div>
+          <div>
+            <div class="vaccine-cell-name">${r.vaccineName || 'Vacina'}</div>
+            <div class="vaccine-cell-sub">${r.doseLabel || ''} • ${ageDisplay(r.recommendedAgeMonths || 0)}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-size:.82rem;">${r.scheduledDate ? fmtDate(r.scheduledDate) : '--'}</td>
+      <td style="font-size:.82rem;">${r.appliedDate ? fmtDate(r.appliedDate) : '<span style="color:var(--text-muted)">—</span>'}</td>
+      <td><span class="status-dot ${statusClass}">${statusLabel(r.status)}</span></td>
+      <td>${actionHtml}</td>
+    </tr>`;
+  }).join('');
+}
+function statusLabel(s) {
+  return { completed:'Aplicada', overdue:'Atrasada', pending:'Pendente', upcoming:'Futura' }[s] || s;
+}
+
+function filterRecords(filter, btn) {
+  document.querySelectorAll('#detail-filter .filter-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const records = refreshOverdue(selectedChildId);
+  document.getElementById('vaccine-table-body').innerHTML = renderVaccineRows(records, filter);
+}
+
+// ===== RENDER VACCINES =====
+function renderVaccines() {
+  document.getElementById('vaccines-list').innerHTML = VACCINES_DATA.map(v => `
+    <div class="vaccine-info-card">
+      <div class="vaccine-info-header">
+        <div class="vaccine-badge-big">${v.abbrev}</div>
+        <div>
+          <h4>${v.name}</h4>
+          <div style="font-size:.72rem;color:var(--text-secondary);">
+            ${v.schedule.map(m=>ageDisplay(m)).join(' • ')} • ${v.doses} dose${v.doses>1?'s':''}
+          </div>
+        </div>
+      </div>
+      <p>${v.desc}</p>
+      <div class="diseases-list">
+        ${v.diseases.map(d=>`<span class="disease-tag">${d}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ===== RENDER CAMPAIGNS =====
+function renderCampaigns() {
+  document.getElementById('campaigns-list-full').innerHTML =
+    `<div class="campaigns-list">${CAMPAIGNS_DATA.map(campaignCardHtml).join('')}</div>`;
+}
+
+function campaignCardHtml(c) {
+  const st = getCampaignStatus(c);
+  const stLabels = { active:'Ativa agora', upcoming:'Em breve', ended:'Encerrada' };
+  const stClass = { active:'status-active', upcoming:'status-upcoming', ended:'status-ended' };
+  const dl = daysLeft(c.end);
+
+  return `<div class="campaign-card">
+    <div class="campaign-body">
+      <div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+        <h3 style="flex:1;min-width:200px;">${c.title}</h3>
+        <span class="status-pill ${stClass[st]}">${stLabels[st]}</span>
+      </div>
+      <p>${c.desc}</p>
+      <div class="campaign-meta">
+        <div class="campaign-meta-item">${fmtDate(c.start)} a ${fmtDate(c.end)}</div>
+        <div class="campaign-meta-item"> ${ageDisplay(c.minAge)} a ${ageDisplay(c.maxAge)}</div>
+        <div class="campaign-meta-item"> ${c.organizer}</div>
+        ${st==='active'&&dl>0?`<div class="campaign-meta-item" style="color:var(--danger);font-weight:600;">Termina em ${dl} dia${dl>1?'s':''}</div>`:''}
+        ${c.national?`<div class="campaign-meta-item">🇧🇷 Nacional</div>`:''}
+      </div>
+      <div style="margin-top:10px;">
+        <div style="font-size:.72rem;color:var(--text-secondary);margin-bottom:5px;">Vacinas:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${c.vaccines.map(v=>`<span class="badge badge-yellow">${v}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ===== ADD CHILD MODAL =====
+function openAddChildModal() {
+  document.getElementById('add-child-modal').classList.add('open');
+  document.getElementById('form-name').value = '';
+  document.getElementById('form-birthdate').value = '';
+  document.getElementById('form-blood').value = '';
+  document.getElementById('form-guardian').value = '';
+  formGender = 'M';
+  document.getElementById('radio-m').classList.add('checked');
+  document.getElementById('radio-f').classList.remove('checked');
+}
+function closeAddChildModal() {
+  document.getElementById('add-child-modal').classList.remove('open');
+}
+function selectGender(g) {
+  formGender = g;
+  document.getElementById('radio-m').classList.toggle('checked', g==='M');
+  document.getElementById('radio-f').classList.toggle('checked', g==='F');
+}
+function saveChild() {
+  const name = document.getElementById('form-name').value.trim();
+  const birthDate = document.getElementById('form-birthdate').value;
+  const bloodType = document.getElementById('form-blood').value;
+  const guardianName = document.getElementById('form-guardian').value.trim();
+
+  if (!name || !birthDate) { showToast(' Preencha nome e data de nascimento'); return; }
+  if (new Date(birthDate) > new Date()) { showToast(' Data de nascimento inválida'); return; }
+
+  const child = addChild({ name, birthDate, gender: formGender, bloodType, guardianName });
+  generateSchedule(child);
+  closeAddChildModal();
+  showToast(` ${name} cadastrado${formGender==='F'?'a':''} com sucesso!`);
+  renderPage(currentPage);
+}
+
+// ===== APPLY VACCINE MODAL =====
+function openApplyModal(recordId) {
+  const records = getRecords(selectedChildId);
+  const record = records.find(r=>r.id===recordId);
+  if (!record) return;
+  pendingApplyRecord = record;
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('apply-modal-content').innerHTML = `
+    <div style="background:var(--brown-light);border-radius:var(--radius-sm);padding:14px;margin-bottom:18px;">
+      <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">${record.vaccineName}</div>
+      <div style="font-size:.8rem;color:var(--text-secondary);">${record.doseLabel} • Prevista para ${fmtDate(record.scheduledDate)}</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Data de aplicação *</label>
+      <input class="form-input" type="date" id="apply-date" value="${today}" max="${today}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Unidade de saúde</label>
+      <input class="form-input" type="text" id="apply-unit"">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Nº do lote</label>
+        <input class="form-input" type="text" id="apply-batch">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Profissional</label>
+        <input class="form-input" type="text" id="apply-prof">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <input class="form-input" type="text" id="apply-notes">
+    </div>`;
+
+  document.getElementById('apply-vaccine-modal').classList.add('open');
+}
+function closeApplyModal() {
+  document.getElementById('apply-vaccine-modal').classList.remove('open');
+  pendingApplyRecord = null;
+}
+function confirmApply() {
+  if (!pendingApplyRecord) return;
+  const appliedDate = document.getElementById('apply-date').value;
+  if (!appliedDate) { showToast(' Informe a data de aplicação'); return; }
+
+  const records = getRecords(selectedChildId);
+  const updated = records.map(r => {
+    if (r.id === pendingApplyRecord.id) {
+      return new VaccinationRecord({
+        ...r,
+        status: 'completed',
+        appliedDate: new Date(appliedDate).toISOString(),
+        healthUnit: document.getElementById('apply-unit').value,
+        batchNumber: document.getElementById('apply-batch').value,
+        professionalName: document.getElementById('apply-prof').value,
+        notes: document.getElementById('apply-notes').value,
+      });
+    }
+    return r;
+  });
+  saveRecords(selectedChildId, updated);
+  closeApplyModal();
+  showToast(' Vacinação registrada com sucesso!');
+  renderChildDetail();
+}
+
+// ===== DELETE CHILD =====
+function deleteChild(childId) {
+  const child = getChildren().find(c=>c.id===childId);
+  if (!child) return;
+  if (!confirm(`Remover ${child.name} e todo o histórico vacinal? Esta ação não pode ser desfeita.`)) return;
+  const list = getChildren().filter(c=>c.id!==childId);
+  saveChildren(list);
+  storage.set(`vk_records_${childId}`, []);
+  selectedChildId = null;
+  showToast(`🗑 ${child.name} removido${child.gender==='F'?'a':''}`);
+  navigateTo('children', null);
+}
+
+// ===== MOBILE SIDEBAR =====
+function toggleMobileSidebar() {
+  document.getElementById('mobile-sidebar-overlay').classList.toggle('open');
+}
+function closeMobileSidebar(e) {
+  if (!e || e.target === e.currentTarget || e.target.classList.contains('overlay-bg')) {
+    document.getElementById('mobile-sidebar-overlay').classList.remove('open');
+  }
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ===== SEED DEMO DATA =====
+function seedDemoData() {
+  if (getChildren().length > 0) return;
+
+  const kids = [
+    { name:'Pedro Alves', birthDate:'2022-03-15', gender:'M', bloodType:'O+', guardianName:'Carlos Alves', colorIndex:0 },
+    { name:'Sofia Alves', birthDate:'2023-11-02', gender:'F', bloodType:'A+', guardianName:'Carlos Alves', colorIndex:1 },
+    { name:'Mateus Costa', birthDate:'2021-07-20', gender:'M', bloodType:'B+', guardianName:'Julia Costa', colorIndex:2 },
+  ];
+
+  kids.forEach(k => {
+    const child = addChild(k);
+    const records = generateSchedule(child);
+
+    // Simulate some applied vaccines for realistic demo
+    const ageM = new ChildModel(child).ageInMonths;
+    const updatedRecords = getRecords(child.id).map(r => {
+      if (r.recommendedAgeMonths < ageM - 2) {
+        // Mostly done, some pending
+        if (Math.random() > 0.25) {
+          const scheduled = new Date(r.scheduledDate);
+          return new VaccinationRecord({
+            ...r, status:'completed',
+            appliedDate: new Date(scheduled.getTime() + 1000*60*60*24*3).toISOString(),
+            healthUnit: 'UBS Vila Verde',
+            professionalName: 'Enf. Maria Souza',
+            batchNumber: 'LT' + Math.floor(Math.random()*99999),
+          });
+        }
+      }
+      return r;
+    });
+    saveRecords(child.id, updatedRecords);
+  });
+}
+
+// ===== INIT =====
+seedDemoData();
+renderPage('home');
+renderSidebar();
+</script>
+</body>
+</html>
